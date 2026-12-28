@@ -100,19 +100,3 @@ def mentions(doc, title_length):
                                             title_count=0,body_count=0))
         item['title_count' if i<title_length else 'body_count'] += 1
     return list(groups.values())
-
-
-def representative(a, refs):
-    name = a['dateline'].split(',')[0].strip()
-    if name:
-        point = resolve(name,a['title']+' '+a['content'],{r['country'] for r in refs},city=True)
-        if point:
-            return location(point),'dateline'
-    best = max(refs,key=lambda r:r['body_count'],default=None)
-    if best and best['body_count']:
-        return best['location'],'body'
-    if a['places']:
-        point = gazetteer()[1].get(country(a['places'][0]))
-        if point:
-            return location(point),'places'
-    return None,'none'

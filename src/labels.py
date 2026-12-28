@@ -1,7 +1,9 @@
-"""Blind worksheets. Never copy model predictions into the human labels."""
+"""Build annotation worksheets and score the supplied extraction references."""
 from pathlib import Path
 import json
 import random
+import re
+from datetime import datetime
 from collections import Counter
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -93,6 +95,17 @@ def temporal_metrics(extra):
     return score_times(extra,labels)
 
 
+def time_key(item):
+    """Keep durations and clock times distinct from calendar dates."""
+    value = item['value']
+    if not item.get('end'):
+        if re.fullmatch(r'P(?:\d+[YMWD]|T\d+[HMS])', value):
+            return ('duration', value)
+        if 'T' in value:
+            return ('datetime', datetime.fromisoformat(value).isoformat())
+    return bounds(item)
+
+
 def score_times(extra,labels):
     total=found=correct=pred=0
     for i,value in labels.items():
@@ -103,8 +116,8 @@ def score_times(extra,labels):
             text,start,*end=[s.strip() for s in line.split('|')]
             if len(end)>1 or not text:
                 raise ValueError(i)
-            gold[(text,*bounds(dict(value=start,end=end[0]) if end else dict(value=start)))]+=1
-        system=Counter((t['text'],*bounds(t)) for t in extra[i]['temporal_expressions'])
+            gold[(text,*time_key(dict(value=start,end=end[0]) if end else dict(value=start)))]+=1
+        system=Counter((t['text'],*time_key(t)) for t in extra[i]['temporal_expressions'])
         total+=gold.total()
         pred+=system.total()
         found+=(Counter(k[0] for k in gold.elements()) & Counter(k[0] for k in system.elements())).total()
@@ -116,10 +129,11 @@ if __name__=='__main__':
     docs=records('articles.jsonl')
     if not (DATA/'time50.xlsx').exists():
         temporal_form(docs)
-    print('Manual sample',load_workbook(DATA/'time50.xlsx').active.max_row-1)
+    print('Temporal sample',load_workbook(DATA/'time50.xlsx').active.max_row-1)
     if (DATA/'extracted.jsonl').exists():
         extra=records('extracted.jsonl')
         assert docs.keys()==extra.keys() and len(extra)==21578
         scores=dict(geo=geo_metrics(docs,extra),time=temporal_metrics(extra))
         print(scores)
         Path('eval/extraction.json').write_text(json.dumps(scores,indent=2))
+

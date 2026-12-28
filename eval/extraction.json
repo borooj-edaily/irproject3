@@ -53,5 +53,10 @@
       ]
     ]
   },
-  "time": null
+  "time": {
+    "gold": 146,
+    "detected": 73,
+    "normalized": 71,
+    "predicted": 105
+  }
 }

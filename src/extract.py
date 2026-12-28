@@ -2,7 +2,8 @@ import argparse
 import json
 from pathlib import Path
 from collections import Counter
-from geo import mentions, representative, resolve, country, gazetteer
+import geo
+from geo import mentions, resolve, country, gazetteer
 from temporal import extract_time, bounds
 
 
@@ -22,25 +23,29 @@ def run(sample=False):
     nlp = spacy.load('en_core_web_lg',enable=['ner'])
     assert 'ner' in nlp.pipe_names
     file = Path('data/sample.jsonl' if sample else 'data/extracted.jsonl')
+    # A5 can supply geo.representative when the indexing component is present.
+    representative = getattr(geo, 'representative', None)
     counts = Counter()
     print('Missing countries:',sorted({s for a in articles for s in a['places'] if country(s) not in gazetteer()[1]}))
     with file.with_suffix('.tmp').open('w',encoding='utf8') as out:
         for i,(a,doc) in enumerate(zip(articles,nlp.pipe(map(joined,articles),batch_size=48),strict=True),1):
             refs = mentions(doc,len(a['title']))
-            point,source = representative(a,refs)
             times = extract_time(doc.text,a['date'])
             for t in times:
                 assert bounds(t)[0]<=bounds(t)[1]
             for r in refs:
                 assert abs(r['location']['lat'])<=90 and abs(r['location']['lon'])<=180
-            row = dict(id=a['id'],georeferences=refs,temporal_expressions=times,geopoint=point,geopoint_source=source)
+            row = dict(id=a['id'],georeferences=refs,temporal_expressions=times)
+            if representative is not None:
+                point,source = representative(a,refs)
+                row.update(geopoint=point,geopoint_source=source)
+                counts.update([source])
             if a['id']=='1':
-                print(point,source,[r['text'] for r in refs],times[:4])
-                assert source=='dateline' and point['lat']<0 and any(r['text']=='Bahia' for r in refs)
+                print([r['text'] for r in refs],times[:4])
+                assert any(r['text']=='Bahia' for r in refs)
                 assert any(bounds(t)==('1987-02-16','1987-02-22') for t in times)
             if a['id']=='12793':
-                assert not refs and not times and point is None
-            counts.update([source])
+                assert not refs and not times
             counts['with_time'] += bool(times)
             counts['with_geo'] += bool(refs)
             out.write(json.dumps(row)+'\n')

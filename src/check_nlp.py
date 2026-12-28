@@ -1,5 +1,5 @@
 from temporal import extract_time, bounds
-from geo import representative, resolve, mentions
+from geo import resolve
 from extract import joined
 import json
 from pathlib import Path
@@ -29,9 +29,6 @@ def check():
     assert resolve('Georgia','Tbilisi')[1]=='GE'
     assert resolve('Persian Gulf')[2:]==(26,52)
     assert resolve('London')[1]=='GB'
-    sample=dict(dateline='',places=['usa'])
-    assert representative(sample,[])[1]=='places'
-    assert representative(sample,[dict(body_count=2,location=1),dict(body_count=3,location=2)])==(2,'body')
     print('PASS NLP regression')
 
 
