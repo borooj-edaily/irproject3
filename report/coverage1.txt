@@ -1,0 +1,7 @@
+content_vector 21577
+geopoint 19492
+date 21578
+georeferences.text 11825
+temporal_expressions.value 15463
+authors.last_name 875
+PASS index coverage

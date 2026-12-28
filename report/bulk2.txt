@@ -1,0 +1,10 @@
+Deleted existing index 'reuters_ir_1987'
+Created index 'reuters_ir_1987'
+  ... 5000 processed
+  ... 10000 processed
+  ... 15000 processed
+  ... 20000 processed
+
+Indexed OK:   21578
+Failed:       0
+Doc count:    21578  (expected 21578)

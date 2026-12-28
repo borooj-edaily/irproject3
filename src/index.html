@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reuters · 1987 archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#163338;font:16px/1.5 system-ui}
+main{max-width:1060px;padding:0 24px 80px;margin:auto}header{border-top:5px solid #c85029;padding:32px 0 20px}
+header div,small,label,th{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+header div{color:#ae4120}h1,h2,summary{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.07;margin:9px 0 16px;letter-spacing:-.035em}
+nav{display:flex;gap:24px;border-bottom:1px solid #aebcb8}button{font:inherit;cursor:pointer;border:0}
+nav button{background:none;color:#445a5b;padding:10px 0;border-bottom:3px solid transparent}
+nav .active{border-color:#c85029;color:#152f31;font-weight:650}form{display:flex;align-items:end;gap:12px;margin:24px 0;flex-wrap:wrap}
+label{flex:1 1 168px}label:first-child{flex:2 1 235px}input,form button{height:48px;border:1px solid #aabcb6;border-radius:4px;background:white;font:16px system-ui;color:inherit;padding:0 13px;width:100%;margin-top:6px}
+form button{background:#124e50;color:white;width:auto;padding:0 25px}button:hover{opacity:.78}input:focus{outline:2px solid #276764}
+details{border-bottom:1px solid #ccd4ce;padding:18px 0}summary{cursor:pointer;font-size:20px}summary::marker{color:#c85029}
+small{display:block;margin:7px 0;color:#436969}p{max-width:80ch;white-space:pre-line}
+#status{color:#436969;margin:22px 0 4px}table{border-collapse:collapse;width:100%;margin:18px 0}
+td,th{text-align:right;border-bottom:1px solid #ccd4ce;padding:9px}td:first-child,th:first-child{text-align:left}
+.map{position:relative;background:#edf4f5 url(/world.svg) center/contain no-repeat;aspect-ratio:2}
+.pin{position:absolute;background:#b34221;color:white;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;width:24px;line-height:22px;text-align:center;font-size:12px}
+.pin:hover{z-index:1;outline:3px solid #ffc89e}svg{width:100%;background:white}svg rect:hover{fill:#c85029}
+[hidden]{display:none!important}@media(max-width:600px){nav{gap:12px;font-size:14px}main{padding:0 14px 40px}form button{width:100%}.pin{width:17px;line-height:15px;font-size:10px}}
+</style>
+<main><header><div>Reuters-21578 &nbsp; / &nbsp; News archive</div><h1>February – October 1987</h1></header>
+<nav><button class="active">Search</button><button>Top 10 places</button><button>Documents over time</button></nav>
+<form><label>Keywords<input name="q" list="suggest" placeholder="cocoa harvest" autocomplete="off"></label><datalist id="suggest"></datalist>
+<label>Time<input name="time" placeholder="February 1987"></label>
+<label>Place<input name="place" placeholder="Brazil"></label><button>Search</button></form>
+<div id="status" role="status">Use any combination of keywords, time and place.</div><section></section></main>
+<script>
+const $=s=>document.querySelector(s), out=$('section'), form=$('form'), statusBox=$('#status')
+let mode=0,serial=0,delay
+function el(tag,text,parent=out){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+async function get(path){
+  let r
+  try { r=await fetch(path) }
+  catch { throw Error('Cannot reach Reuters. Run start.cmd in the project folder and open http://127.0.0.1:8011/.') }
+  if(!r.ok){
+    const error=await r.json().catch(()=>null)
+    throw Error(typeof error?.detail==='string'?error.detail:
+      r.status>=500?'Search service unavailable. Check Elasticsearch and run start.cmd.':'Request failed ('+r.status+')')
+  }
+  return r.json()
+}
+form.q.oninput=()=>{
+  clearTimeout(delay)
+  const q=form.q.value, request=serial
+  $('#suggest').replaceChildren()
+  if(q.trim().length<3||mode!==0)return
+  delay=setTimeout(async()=>{
+    try{
+      const data=await get('/autocomplete?q='+encodeURIComponent(q))
+      if(request===serial&&q===form.q.value)
+        for(const t of data.suggestions)el('option',t,$('#suggest')).value=t
+    }catch(e){
+      if(request===serial&&q===form.q.value)statusBox.textContent=e.message
+    }
+  },180)
+}
+function articles(data){
+statusBox.textContent=data.hits.length+' results'+(data.interval?' · '+data.interval.join(' to '):'')
+data.hits.forEach((h,i)=>{const item=el('details','')
+el('summary',(i+1)+'. '+(h.title||'Untitled'),item)
+el('small',h.date.slice(0,10)+'  ·  '+(h.dateline||'No dateline')+'  ·  ID '+h.id+'  ·  Score '+h.score.toFixed(2),out)
+el('p',h.content,item)})}
+function places(data){
+statusBox.textContent='Distinct articles mentioning each place. Reuters labels refer to countries only.'
+const map=el('div','');map.className='map'
+const table=el('table',''),head=el('tr','',table)
+for(const s of ['Place','Articles','Reuters labels'])el('th',s,head)
+const centers=[]
+data.places.forEach((p,i)=>{let mark=el('span',i+1,map);mark.className='pin';mark.title=p.name+' · '+p.count
+const x=map.clientWidth*(p.location.lon+180)/360,y=map.clientHeight*(90-p.location.lat)/180
+let dx=0,dy=0,k=0,gap=map.clientWidth<600?19:26
+while(centers.some(([a,b])=>Math.hypot(x+dx-a,y+dy-b)<gap)&&k<50){
+k++;dx=Math.cos(k*2.4)*gap*Math.sqrt(k)*.75;dy=Math.sin(k*2.4)*gap*Math.sqrt(k)*.75}
+centers.push([x+dx,y+dy])
+mark.style.left=100*(x+dx)/map.clientWidth+'%';mark.style.top=100*(y+dy)/map.clientHeight+'%'
+if(k){let line=el('span','',map)
+line.style.cssText='position:absolute;pointer-events:none;height:1px;background:#973515;transform-origin:0 0;left:'+100*x/map.clientWidth+'%;top:'+100*y/map.clientHeight+'%;width:'+100*Math.hypot(dx,dy)/map.clientWidth+'%;transform:rotate('+Math.atan2(dy,dx)+'rad)'
+map.prepend(line)}
+let row=el('tr','',table);for(const s of [(i+1)+'. '+p.name,p.count,p.label_count??'—'])el('td',s,row)
+row.onmouseenter=()=>{mark.style.zIndex=2;mark.style.background='#103f42'};row.onmouseleave=()=>{mark.style.zIndex='';mark.style.background=''}})}
+function plot(data){
+  const b=data.buckets,peak=Math.max(1,...b.map(d=>d.count))
+  const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
+  const label=d=>dateLabel.format(new Date(d.date+'T00:00:00Z'))
+  const range=b.length?' · '+label(b[0])+' – '+label(b[b.length-1]):''
+  statusBox.textContent=data.total+' articles · Daily publication counts'+range+(data.query.lat!=null?' · Within 500 km':'')
+  function draw(tag,attrs,parent=out){
+    const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const k in attrs)n.setAttribute(k,attrs[k])
+    parent.append(n)
+    return n
+  }
+  const svg=draw('svg',{role:'img','aria-label':'Daily publication counts',fill:'#436969'})
+  svg.style.display='block'
+  function render(){
+    const width=out.clientWidth
+    if(!width)return
+    const compact=width<580,left=compact?42:54,top=24,height=compact?200:280
+    const bottom=top+height,right=width-14,step=(right-left)/b.length
+    svg.replaceChildren()
+    svg.setAttribute('viewBox','0 0 '+width+' '+(bottom+42))
+    svg.setAttribute('font-size',compact?12:14)
+    const divisions=Math.min(4,peak)
+    for(let n=0;n<=divisions;n++){
+      const count=Math.round(peak*n/divisions),y=bottom-height*count/peak
+      draw('line',{x1:left,x2:right,y1:y,y2:y,stroke:'#d3dfd9'},svg)
+      draw('text',{x:left-9,y:y+4,'text-anchor':'end'},svg).textContent=count
+    }
+    let lastTick=-Infinity
+    b.forEach((d,i)=>{
+      const x=left+i*step,h=height*d.count/peak,center=x+step/2
+      const bar=draw('rect',{x,y:bottom-h,width:step*0.9,height:h,fill:'#266966'},svg)
+      draw('title',{},bar).textContent=d.date+' · '+d.count
+      if(!d.date.endsWith('-01')||center-lastTick<64||center>width-24)return
+      draw('line',{x1:center,x2:center,y1:bottom,y2:bottom+6,stroke:'#78958e'},svg)
+      draw('text',{x:center,y:bottom+25,'text-anchor':'middle'},svg).textContent=label(d)
+      lastTick=center
+    })
+  }
+  render()
+  const observer=new ResizeObserver(render)
+  observer.observe(svg)
+  svg.disconnectPlot=()=>observer.disconnect()
+}
+async function run(){const id=++serial;out.querySelector('svg')?.disconnectPlot?.();out.replaceChildren();statusBox.textContent='Loading…'
+try{const data=await get(['/search','/top-places','/docs-over-time'][mode].trim()+'?'+new URLSearchParams(new FormData(form)))
+if(id===serial)[articles,places,plot][mode](data)}catch(e){if(id===serial)statusBox.textContent=e.message}}
+form.onsubmit=e=>{e.preventDefault();run()}
+document.querySelectorAll('nav button').forEach((btn,i)=>btn.onclick=()=>{
+$('nav .active').className='';btn.className='active';mode=i;form.hidden=i===1
+$('form button').textContent=i===2?'Plot':'Search';run()})
+</script></html>

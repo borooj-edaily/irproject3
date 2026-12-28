@@ -1,0 +1,17 @@
+content_analyzer
+  input:    Showers continued throughout the week in <b>Bahia</b>
+  tokens:   ['shower', 'continu', 'throughout', 'week', 'bahia']
+  expected: ['shower', 'continu', 'throughout', 'week', 'bahia']
+  RESULT:   PASS
+
+title
+  input:    OPEC OUTPUT AND OIL PRICES
+  tokens:   ['opec', 'output', 'oil', 'price']
+
+title.autocomplete (index time)
+  input:    BAHIA COCOA REVIEW
+  tokens:   ['bah', 'bahi', 'bahia', 'coc', 'coco', 'cocoa', 'rev', 'revi', 'revie', 'review']
+
+autocomplete_search (query time)
+  input:    cocao
+  tokens:   ['cocao']

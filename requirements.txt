@@ -1,0 +1,15 @@
+﻿countryinfo==1.1.0
+elasticsearch==8.15.1
+fastapi==0.168.0
+geonamescache==3.0.2
+matplotlib==3.11.2
+numpy==2.5.5
+onnxruntime==1.32.0
+openpyxl==3.1.5
+python-dateutil==4.0.0
+python-pptx==1.0.2
+reportlab==5.1.3
+spacy==3.8.21
+tokenizers==0.23.3
+uvicorn==0.56.0
+https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl

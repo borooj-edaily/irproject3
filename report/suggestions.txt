@@ -1,0 +1,44 @@
+
+[PASS] typed: 'co'   expected: nothing (fewer than 3 characters)
+       0 suggestion(s), duplicates: 0
+
+[PASS] typed: 'coc'   expected: cocoa titles
+       10 suggestion(s), duplicates: 0
+       - BAHIA COCOA REVIEW
+       - NY COCOA 1000
+       - NY COCOA 10:30
+       - NY COCOA 11:00
+       - NY COCOA 11:31
+       - NY COCOA 12:00
+       - NY COCOA 12:30
+       - BAHIA COCOA FUTURES CLSG
+       - COCA-COLA <KO> EXECUTIVE RESIGNS
+       - COCOA BUFFER DIFFERENTIALS DETAILED
+
+[PASS] typed: 'cocao'   expected: the same cocoa titles (one typo)
+       10 suggestion(s), duplicates: 0
+       - BAHIA COCOA REVIEW
+       - NY COCOA 1000
+       - NY COCOA 10:30
+       - NY COCOA 11:00
+       - NY COCOA 11:31
+       - NY COCOA 12:00
+       - NY COCOA 12:30
+       - BAHIA COCOA FUTURES CLSG
+       - COCA-COLA <KO> EXECUTIVE RESIGNS
+       - COCOA BUFFER DIFFERENTIALS DETAILED
+
+[PASS] typed: 'opec oil'   expected: titles about OPEC and oil
+       10 suggestion(s), duplicates: 0
+       - IRAQ REJECTS NEW OPEC OIL QUOTA
+       - OPEC PRESIDENT SAYS OIL MARKET BEING MANIPULATED
+       - INTERNATIONAL SPOT OIL PRICES FIRM ON OPEC ACCORD
+       - OIL MARKETS SHOW RESPECT FOR NEW OPEC ACCORD
+       - U.S. OIL PRICES STRONG AHEAD OF OPEC MEETING
+       - DECLINE IN U.S. DOLLAR MAY BOOST OPEC OIL PRICE
+       - OPEC WANTS 18 DLR OIL PRICE - OAPEC OFFICIAL
+       - SAUDI OIL MINISTER SEES NO NEED TO ALTER OPEC PACT
+       - VENEZUELA SAYS OPEC OIL OUTPUT 0VER 18 MLN BPD CARACAS, Oct 19
+       - SAUDI OIL MINISTER FORESEES NO NEED FOR NEW OPEC MEASURES BEFORE JUNE 25
+
+ALL CASES PASSED
